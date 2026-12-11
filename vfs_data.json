@@ -1,0 +1,57 @@
+{
+    "root": {
+        "type": "dir",
+        "created_at": "2026-10-09T23:01:15",
+        "children": {
+            "Dokumen": {
+                "type": "dir",
+                "created_at": "2026-10-09T23:01:37",
+                "children": {}
+            },
+            "readme.txt": {
+                "type": "file",
+                "created_at": "2026-10-09T23:01:54",
+                "content": "VFS Simulator - Proyek Sistem Berkas\r\nLaprak Struktur Data - Deadline 27 November ✅\r\n\r\nProject UAS VFS Simulator Sistem Berkas - Deadline UAS 🔄\r\nRoadmap pengembangan VFS\r\n1. First Fit Block Allocation✅\r\n   Sistem mengalokasikan blok kosong pertama yang tersedia untuk menyimpan file.\r\n2. Informasi detail blok✅\r\n   Ketika blok diklik, tampilkan nomor blok, status, nama file pemilik, dan ukuran data yang tersimpan.\r\n3. Simulasi fragmentasi\r\n   Menampilkan kondisi blok yang terpakai dan kosong setelah file dibuat, diedit, atau dihapus.\r\n4. Perbandingan algoritma alokasi\r\n   Menambahkan Best Fit dan Worst Fit sebagai pembanding First Fit.\r\n5. Defragmentasi\r\n   Fitur untuk menyusun ulang alokasi blok agar lebih teratur.\r\n6. Informasi metadata file\r\n   Menampilkan nama, ukuran, tanggal dibuat, tanggal diubah, jumlah blok, dan lokasi file.\r\n7. Penyempurnaan dashboard\r\n   Menambahkan statistik kapasitas, grafik penggunaan disk, dan riwayat aktivitas.\r\n\r\nProject UAS Jaringan Komputer - Deadline UAS ✅\r\nProject UAS Algoritma (kelompok) - Deadline Semingu sebelum UAS✅\r\nPresentasi Algoritma (kelompok besar) - Deadline 25 November✅\r\nJurnal Statistika - Deadline seminggu sebelum UAS ✅ \r\n",
+                "block_ids": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7,
+                    8,
+                    9,
+                    10,
+                    11,
+                    12,
+                    13,
+                    14,
+                    15,
+                    16,
+                    17,
+                    18
+                ]
+            },
+            "uji_kedua": {
+                "type": "file",
+                "created_at": "2026-12-08T19:43:09",
+                "content": "Jangan pernah menyerah pada mimpimu, teruslah melangkah maju hari ini.",
+                "block_ids": [
+                    22,
+                    23
+                ]
+            },
+            "uji_ketiga": {
+                "type": "file",
+                "created_at": "2026-12-08T19:51:27",
+                "content": "Kegagalan adalah batu loncatan menuju kesuksesan besarmu di masa depan",
+                "block_ids": [
+                    19,
+                    20
+                ]
+            }
+        }
+    }
+}

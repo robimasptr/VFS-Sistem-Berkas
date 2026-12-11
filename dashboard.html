@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>VFS Simulator</title>
+
+    <style>
+        .upload-box {
+    background: #f8fafc;
+    border: 1px solid #dbe4ef;
+    border-radius: 8px;
+    padding: 16px;
+    margin: 15px 0;
+}
+
+.upload-box input {
+    margin: 10px 0;
+    max-width: 100%;
+}
+
+.upload-btn {
+    background: #0f766e;
+    color: white;
+    border: none;
+    padding: 9px 15px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.upload-btn:hover {
+    background: #115e59;
+}
+
+.download-btn {
+    display: inline-block;
+    background: #2563eb;
+    color: white;
+    padding: 7px 12px;
+    border-radius: 5px;
+    text-decoration: none;
+    font-size: 13px;
+    margin-right: 5px;
+}
+
+.download-btn:hover {
+    background: #1d4ed8;
+}
+
+td form {
+    display: inline-block;
+}
+        .delete-btn {
+    padding: 7px 12px;
+    background: #ef4444;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.delete-btn:hover {
+    background: #dc2626;
+}
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        header {
+            background: #17263d;
+            color: white;
+            padding: 22px 30px;
+        }
+
+        header h1 { margin: 0 0 6px; }
+        header p { margin: 0; color: #cbd5e1; }
+
+        main {
+            max-width: 1250px;
+            margin: auto;
+            padding: 24px;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .card, .panel {
+            background: white;
+            border: 1px solid #dbe4ef;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card h3 { margin-top: 0; }
+
+        .number {
+            font-size: 26px;
+            font-weight: bold;
+            color: #2563eb;
+        }
+
+        /* VISUALISASI BLOK DISK */
+        .disk-grid {
+            display: grid;
+            grid-template-columns: repeat(16, minmax(0, 1fr));
+            gap: 5px;
+            margin-top: 20px;
+        }
+
+        .block {
+            aspect-ratio: 1;
+            min-width: 0;
+            border-radius: 3px;
+            background: #dce2e8;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .block:hover {
+            outline: 2px solid #17263d;
+            transform: scale(1.1);
+        }
+
+        .block.file { background: #3994f4; }
+
+        .legend {
+            display: flex;
+            gap: 18px;
+            flex-wrap: wrap;
+            margin-top: 16px;
+            font-size: 14px;
+        }
+
+        .dot {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+            margin-right: 5px;
+        }
+
+        .blue { background: #3994f4; }
+        .gray { background: #dce2e8; }
+
+        /* INFORMASI BLOK */
+        #block-info {
+            margin-top: 20px;
+            background: #f8fafc;
+            border: 1px solid #dbe4ef;
+            border-radius: 8px;
+            padding: 18px;
+        }
+
+        #block-info h3 {
+            margin-top: 0;
+            color: #1e293b;
+        }
+
+        #block-info p { margin: 8px 0; }
+
+        .breadcrumb {
+            margin-bottom: 18px;
+            color: #64748b;
+        }
+
+        .breadcrumb a, .back-link {
+            color: #2563eb;
+            text-decoration: none;
+        }
+
+        .breadcrumb a:hover, .back-link:hover {
+            text-decoration: underline;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 14px;
+        }
+
+        /* TOMBOL DAN FORM MANAJEMEN FILE */
+        .toolbar {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 18px 0;
+        }
+
+        .create-form {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+            padding: 12px;
+            background: #f8fafc;
+            border: 1px solid #dbe4ef;
+            border-radius: 8px;
+        }
+
+        .create-form input {
+            min-width: 190px;
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        button {
+            border: 0;
+            border-radius: 6px;
+            padding: 10px 14px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-folder {
+            background: #2563eb;
+            color: white;
+        }
+
+        .btn-file {
+            background: #0f766e;
+            color: white;
+        }
+
+        button:hover { opacity: 0.9; }
+
+        .flash {
+            padding: 12px 14px;
+            margin: 12px 0;
+            border-radius: 7px;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            color: #1d4ed8;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 13px 10px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+        .folder-link {
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .folder-link:hover { text-decoration: underline; }
+
+        .empty {
+            padding: 22px 10px;
+            text-align: center;
+            color: #64748b;
+        }
+
+        .muted {
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        @media (max-width: 700px) {
+            main { padding: 14px; }
+            .summary { grid-template-columns: 1fr; }
+            .disk-grid { gap: 3px; }
+            .panel { padding: 14px; }
+            th, td { padding: 10px 6px; font-size: 13px; }
+            .create-form { align-items: stretch; }
+            .create-form input { width: 100%; }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>📁 VFS Simulator</h1>
+        <p>Virtual File System — Sistem Berkas</p>
+    </header>
+
+    <main>
+        <!-- RINGKASAN KAPASITAS DISK -->
+        <section class="summary">
+            <div class="card">
+                <h3>Total Kapasitas</h3>
+                <div class="number">{{ disk.total }} blok</div>
+                <p>{{ disk.capacity }} byte</p>
+            </div>
+
+            <div class="card">
+                <h3>Blok Terpakai</h3>
+                <div class="number">{{ disk.used }} blok</div>
+                <p>{{ disk.used_bytes }} byte</p>
+            </div>
+
+            <div class="card">
+                <h3>Blok Kosong</h3>
+                <div class="number">{{ disk.free }} blok</div>
+                <p>Pemakaian {{ disk.usage }}%</p>
+            </div>
+        </section>
+
+        <!-- VISUALISASI BLOK DISK -->
+        <section class="panel">
+            <h2>Peta Blok Disk</h2>
+            <p class="muted">
+                Setiap kotak mewakili satu blok berukuran
+                {{ disk.block_size }} byte.
+            </p>
+
+            <div class="disk-grid">
+                {% for block in blocks %}
+                <div
+                    class="block {{ block.status }}"
+                    data-number="{{ block.number }}"
+                    data-status="{{ block.status }}"
+                    data-owner="{{ block.owner }}"
+                    title="Blok {{ block.number }} — {{ block.owner if block.owner else 'Kosong' }}"
+                ></div>
+                {% endfor %}
+            </div>
+
+            <div class="legend">
+                <span><span class="dot blue"></span>Blok file</span>
+                <span><span class="dot gray"></span>Blok kosong</span>
+            </div>
+
+            <div id="block-info">
+                <h3>Informasi Blok Disk</h3>
+                <p>Klik salah satu blok untuk melihat detailnya.</p>
+            </div>
+
+            <p class="muted">
+                Catatan: alokasi blok menggunakan algoritma First Fit. Setiap blok menunjukkan lokasi penyimpanan file yang sebenarnya di virtual disk.
+            </p>
+        </section>
+
+        <!-- INFORMASI SISTEM -->
+        <section class="panel">
+            <h2>Informasi Sistem</h2>
+            <p>Jumlah file: <strong>{{ disk.file_count }}</strong></p>
+            <p>Jumlah direktori: <strong>{{ disk.directories }}</strong></p>
+            <p>Ukuran blok: <strong>{{ disk.block_size }} byte</strong></p>
+            <p>Total kapasitas: <strong>{{ disk.capacity }} byte</strong></p>
+        </section>
+
+        <!-- FILE EXPLORER -->
+        <section class="panel">
+            <h2>File Explorer</h2>
+
+            <div class="breadcrumb">
+                <a href="{{ url_for('dashboard') }}">Root (/)</a>
+                {% for crumb in breadcrumbs %}
+                    &nbsp; › &nbsp;
+                    {% if loop.last %}
+                        <strong>{{ crumb.name }}</strong>
+                    {% else %}
+                        <a href="{{ url_for('dashboard', path=crumb.path) }}">
+                            {{ crumb.name }}
+                        </a>
+                    {% endif %}
+                {% endfor %}
+            </div>
+
+
+<div class="upload-box">
+    <h3>📤 Upload File</h3>
+
+    <form method="POST"
+          action="{{ url_for('upload_file') }}"
+          enctype="multipart/form-data">
+
+        <input type="hidden" name="path" value="{{ path }}">
+
+        <input type="file"
+               name="file"
+               accept=".txt,.csv,.py,.html,.css,.js,.json,.md"
+               required>
+
+        <button type="submit" class="upload-btn">
+            📤 Upload File
+        </button>
+    </form>
+
+    <p class="muted">
+        Format yang didukung: TXT, CSV, PY, HTML, CSS, JS, JSON, MD.
+    </p>
+</div>
+
+
+            {% if path != "/" %}
+                <a class="back-link"
+                   href="{{ url_for('dashboard', path=parent_path) }}">
+                    ← Kembali ke direktori induk
+                </a>
+            {% endif %}
+
+            <!-- PESAN BERHASIL / GAGAL -->
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="flash">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <!-- FORM BUAT FOLDER DAN FILE -->
+            <div class="toolbar">
+                <form class="create-form" action="{{ url_for('buat_item') }}" method="POST">
+                    <input type="hidden" name="path" value="{{ path }}">
+                    <input type="hidden" name="type" value="dir">
+                    <input
+                        type="text"
+                        name="name"
+                        placeholder="Nama folder baru"
+                        aria-label="Nama folder baru"
+                        required
+                    >
+                    <button class="btn-folder" type="submit">＋ Buat Folder</button>
+                </form>
+
+                <form class="create-form" action="{{ url_for('buat_item') }}" method="POST">
+                    <input type="hidden" name="path" value="{{ path }}">
+                    <input type="hidden" name="type" value="file">
+                    <input
+                        type="text"
+                        name="name"
+                        placeholder="Nama file baru (contoh: catatan.txt)"
+                        aria-label="Nama file baru"
+                        required
+                    >
+                    <button class="btn-file" type="submit">＋ Buat File</button>
+                </form>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nama</th>
+                        <th>Tipe</th>
+                        <th>Ukuran</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for item in items %}
+                    <tr>
+                        <td>
+                            {% if item.type == "dir" %}
+                                📁
+                                <a class="folder-link"
+                                   href="{{ url_for('dashboard', path=item.path) }}">
+                                    {{ item.name }}/
+                                </a>
+                            {% else %}
+                                📄
+                                <a class="folder-link"
+                                   href="{{ url_for('lihat_file', path=item.path) }}">
+                                    {{ item.name }}
+                                </a>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {{ "Direktori" if item.type == "dir" else "File" }}
+                        </td>
+
+                        <td>
+                            {{ item.size|string + " byte"
+                            if item.size is not none else "-" }}
+
+                            {% if item.type == "file" %}
+                                <br>
+                                <small>
+                                    Blok: {{ item.block_count }}<br>
+                                    Nomor blok:
+                                    {{ item.block_ids | join(", ") if item.block_ids else "-" }}
+                                </small>
+                            {% endif %}
+                        </td>
+                        <td>
+    {% if item.type == "file" %}
+
+    <a href="{{ url_for('download_file', path=item.path) }}"
+   class="download-btn">
+    ⬇ Download
+</a>
+
+    <form method="POST"
+          action="{{ url_for('hapus_file') }}"
+          onsubmit="return confirm('Yakin ingin menghapus file {{ item.name }}?')">
+
+        <input type="hidden"
+               name="path"
+               value="{{ item.path }}">
+
+        <button type="submit" class="delete-btn">
+            🗑️ Hapus
+        </button>
+    </form>
+
+    {% elif item.type == "dir" %}
+    <form method="POST"
+          action="{{ url_for('hapus_direktori') }}"
+          onsubmit="return confirm('Yakin ingin menghapus folder {{ item.name }} beserta seluruh isinya?')">
+
+        <input type="hidden"
+               name="path"
+               value="{{ item.path }}">
+
+        <button type="submit" class="delete-btn">
+            🗑️ Hapus
+        </button>
+    </form>
+    {% endif %}
+</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4" class="empty">
+                            Direktori ini masih kosong.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+    </main>
+
+    <!-- JAVASCRIPT INFORMASI BLOK -->
+    <script>
+        const blocks = document.querySelectorAll(".block");
+        const info = document.getElementById("block-info");
+
+        blocks.forEach(block => {
+            block.addEventListener("click", function () {
+                const nomor = this.dataset.number;
+                const status = this.dataset.status;
+                const owner = this.dataset.owner;
+
+                info.innerHTML = `
+                    <h3>Informasi Blok Disk</h3>
+                    <p>Nomor Blok: <strong id="selected-number"></strong></p>
+                    <p>Status: <strong id="selected-status"></strong></p>
+                    <p>Pemilik: <strong id="selected-owner"></strong></p>
+                `;
+
+                document.getElementById("selected-number").textContent = nomor;
+
+                document.getElementById("selected-status").textContent =
+                    status === "file" ? "Terpakai" : "Kosong";
+
+                document.getElementById("selected-owner").textContent =
+                    owner || "Tidak ada";
+            });
+        });
+    </script>
+</body>
+</html>
